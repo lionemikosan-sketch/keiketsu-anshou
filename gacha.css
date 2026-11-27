@@ -276,3 +276,11 @@
 .tc-turn.back{left:50%;right:auto;transform:translateX(-50%);bottom:8px;white-space:nowrap}
 .dt-info{display:flex;flex-direction:column;gap:8px}
 .dt-info .tb-sec p{font-size:14.5px}
+
+/* iPad など広い画面：ガチャの演出を少し大きく */
+@media (min-width:700px) and (min-height:700px){
+  .gx-in{max-width:520px}
+  .gx-mach{width:280px}
+  .gx-card{width:320px}
+  .mini b{font-size:15px}
+}

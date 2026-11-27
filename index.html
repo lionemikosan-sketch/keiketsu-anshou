@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap">
-<link rel="stylesheet" href="zukan.css?v=202611272230">
-<link rel="stylesheet" href="gacha.css?v=202611272230">
+<link rel="stylesheet" href="zukan.css?v=202611281000">
+<link rel="stylesheet" href="gacha.css?v=202611281000">
 <style>
 /* Layout: phone app shell — scrolling tab views (スタンプラリー / 練習 / 記録) over a bottom tab bar; play screens and sheets float above it. Bright orange "stamp card" look, chunky sticker cards. */
 :root{
@@ -50,6 +50,74 @@ h1,h2,h3{text-wrap:balance}
 .pk.next{border-color:var(--or);background:var(--soft2)}
 .pk:disabled{opacity:.5;box-shadow:none}
 .btn-off.big{align-self:stretch;padding:12px;font-size:15px}
+
+/* ---------- 解放チャレンジ ---------- */
+.ex-sec{position:relative;border-radius:24px;padding:16px;overflow:hidden}
+.ex-sec.locked{background:linear-gradient(140deg,#22104A,#4A1F98 60%,#6B36CC);color:#fff;box-shadow:0 5px 0 #1A0A3D}
+.ex-sec.locked::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(245,200,66,.22) 1.6px,transparent 1.9px);background-size:16px 16px;pointer-events:none}
+.ex-sec>*{position:relative}
+.ex-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.ex-head small{display:block;font-size:11px;letter-spacing:.32em;font-weight:900;color:#F5C842}
+.ex-head h2{margin:0;font-size:22px;font-weight:900;display:flex;align-items:center;gap:6px}
+.ex-lk{display:inline-block;width:22px;height:22px;color:#F5C842}
+.ex-lk svg,.ul-lock svg{display:block;width:100%;height:100%;overflow:visible}
+.ex-cnt{font-size:26px;font-weight:900;color:#F5C842;line-height:1}
+.ex-cnt small{font-size:14px;opacity:.8}
+.ex-lead{margin:8px 0 10px;font-size:13px;line-height:1.75;font-weight:700}
+.ex-sec.locked .ex-lead{color:rgba(255,255,255,.9)}
+.ex-sec.locked .ex-lead b{color:#F5C842}
+.ex-prog{height:10px;border-radius:5px;background:rgba(255,255,255,.16);overflow:hidden}
+.ex-prog i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#E0A21A,#FFE58A)}
+.ex-peek{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.ex-peek span{display:flex;flex-direction:column;align-items:center;gap:1px;background:rgba(255,255,255,.07);border:1.5px dashed rgba(245,200,66,.5);border-radius:14px;padding:8px 2px;font-size:10.5px;font-weight:800;color:rgba(255,255,255,.75);white-space:nowrap}
+.ex-peek b{font-size:19px;color:#F5C842;line-height:1.2}
+.ex-sec.open{background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,#F5C842,#B07BFF 50%,#F5C842) border-box;border:3px solid transparent;box-shadow:0 5px 0 var(--line)}
+.ex-sec.open .ex-head small{color:#C99A1A}
+.ex-sec.open .ex-lead{color:var(--mute)}
+.ex-theme-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:2px dashed var(--line);font-size:13px;font-weight:800;color:var(--mute)}
+.ex-theme-row .seg{align-self:auto}
+.ex-theme button{padding:6px 14px;font-size:13px;white-space:nowrap}
+.stamps.ex{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stamps.ex .slot .ring{border-color:#E7C45C}
+.stamps.ex .slot .no{color:#D9B24A}
+/* 解放の演出 */
+#unlock{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 38%,#9B62F0 0,#4A1F98 48%,#16073A 100%);padding:env(safe-area-inset-top,0px) var(--gut-r) env(safe-area-inset-bottom,0px) var(--gut-l);animation:fade .3s}
+#unlock.bye{animation:gbye2 .38s ease-in forwards}
+@keyframes gbye2{to{opacity:0;transform:scale(1.05)}}
+.ul-rays{position:absolute;left:50%;top:38%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;background:repeating-conic-gradient(rgba(245,200,66,.16) 0 8deg,transparent 8deg 20deg);animation:spin 18s linear infinite;pointer-events:none}
+.ul-card{position:relative;width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:#fff}
+.ul-lock{width:92px;height:92px;color:#F5C842;filter:drop-shadow(0 0 18px rgba(245,200,66,.7));animation:ulpop .6s cubic-bezier(.2,1.4,.4,1)}
+.ul-lock .shk{transform-box:fill-box;transform-origin:100% 100%;animation:shk .55s .55s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes shk{to{transform:translateY(-6px)}}
+@keyframes ulpop{from{transform:scale(.3);opacity:0}}
+.ul-sub{margin:0;font-size:14px;font-weight:900;letter-spacing:.12em;color:#FFE58A}
+.ul-card h2{margin:0;font-size:34px;font-weight:900;line-height:1.2;background:linear-gradient(180deg,#FFF8D6,#F5C842 55%,#D9970F);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+.ul-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.ul-list span{display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.1);border:1.5px solid rgba(245,200,66,.7);border-radius:14px;padding:7px 2px;font-size:10.5px;font-weight:800;white-space:nowrap;animation:ulpop .5s cubic-bezier(.2,1.4,.4,1) both}
+.ul-list span:nth-child(2){animation-delay:.1s}.ul-list span:nth-child(3){animation-delay:.2s}.ul-list span:nth-child(4){animation-delay:.3s}
+.ul-list b{font-size:20px;color:#F5C842;line-height:1.2}
+.ul-list small{font-size:10px;opacity:.75}
+.ul-txt{margin:2px 0 4px;font-size:13.5px;line-height:1.75;font-weight:700;color:rgba(255,255,255,.92)}
+.ul-txt b{color:#F5C842}
+.ul-go{width:100%;border:0;border-radius:18px;padding:15px;font-size:17px;font-weight:900;letter-spacing:.06em;color:#3A1580;background:linear-gradient(180deg,#FFF0A8,#F5C842 60%,#E3A91E);box-shadow:0 5px 0 #A9750A}
+.ul-go:active{transform:translateY(4px);box-shadow:0 1px 0 #A9750A}
+.ul-skip{border:0;background:none;color:rgba(255,255,255,.75);font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:4px}
+/* ロイヤル（解放後）の配色 */
+body.royal{--bg:#FAF6FF;--soft:#EEE3FB;--soft2:#F7F1FD;--line:#E1D0F5;--ink:#2A1C3B;--mute:#7A6A8E;--faint:#CBBBE0;--or:#6B36CC;--or-d:#4A1F98;--or-l:#A57BEA;--yel:#F5C842;
+  background-image:radial-gradient(#EADCB8 1.4px,transparent 1.6px)}
+body.royal .hero{background:linear-gradient(140deg,#2A1358 0%,#5427A8 55%,#8E5AE8 100%);box-shadow:0 5px 0 #22104A,inset 0 0 0 2px rgba(245,200,66,.6)}
+body.royal .hero::before{background-image:radial-gradient(rgba(245,200,66,.28) 1.6px,transparent 1.9px)}
+body.royal .hero h1{background:linear-gradient(180deg,#FFF8D6,#F5C842 55%,#E0A21A);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.28))}
+body.royal .tabbar{border-top-color:#E9D9A8}
+body.royal .tabbar button[aria-current="page"]{background:linear-gradient(180deg,#FFF6D8,#F3EAFE);box-shadow:inset 0 -3px 0 #F5C842}
+body.royal .btn-p{background:linear-gradient(180deg,#7B47DC,#6231C4);box-shadow:0 5px 0 #3E1885}
+body.royal .slot.next::before{background:linear-gradient(90deg,#6B36CC,#9B62F0);box-shadow:0 0 0 2px #F5C842}
+body.royal .score{box-shadow:0 4px 0 var(--line),inset 0 0 0 1.5px rgba(245,200,66,.45)}
+body.royal .ga-hero{background:linear-gradient(150deg,#2E1564,#6B36CC 55%,#9B62F0);box-shadow:0 5px 0 #22104A,inset 0 0 0 2px rgba(245,200,66,.55)}
+body.royal .ga-pull{box-shadow:0 5px 0 var(--or-d)}
+body.royal #gx{background:radial-gradient(circle at 50% 42%,#C29BFF 0,#6B36CC 45%,#24104F 100%)}
+body.royal.royal-in #shell{animation:royalin .9s ease-out}
+@keyframes royalin{0%{filter:brightness(1.8) saturate(.4)}100%{filter:none}}
 /* ---------- shell ---------- */
 #shell{height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #views{flex:1;min-height:0;position:relative}
@@ -408,8 +476,9 @@ h1,h2,h3{text-wrap:balance}
 </div>
 <div id="play" hidden></div>
 
-<script src="zukan.js?v=202611272230"></script>
-<script src="gacha.js?v=202611272230"></script>
+<script src="zukan.js?v=202611281000"></script>
+<script src="tsubo-info.js?v=202611281000"></script>
+<script src="gacha.js?v=202611281000"></script>
 <script>
 // ===== 経穴データ（流注順・WHO標準／教科書準拠 361穴） =====
 const RAW = [
@@ -460,6 +529,17 @@ const STAGES=[
   {n:8,label:"膀胱経まで",short:"膀胱経まで",upto:"BL",limit:150,pt:5,cum:35},
   {n:9,label:"腎経まで",short:"腎経まで",upto:"KI",limit:170,pt:5,cum:40},
 ];
+// ===== 解放チャレンジ：第1〜9段階の本番スタンプを全部そろえると開くボーナス段階（成績の40点には入らない） =====
+// 制限時間は2年生版と同じ「1穴 約0.78秒・5秒刻み」
+const EXST=[
+  {n:10,label:"心包経まで",short:"心包経まで",upto:"PC",limit:180,pt:0,ex:true},
+  {n:11,label:"三焦経まで",short:"三焦経まで",upto:"TE",limit:195,pt:0,ex:true},
+  {n:12,label:"胆経まで",short:"胆経まで",upto:"GB",limit:230,pt:0,ex:true},
+  {n:13,label:"肝経まで",short:"肝経まで",upto:"LR",limit:240,pt:0,ex:true},
+];
+const ALLST=STAGES.concat(EXST);
+const exOpen=()=>STAGES.every(s=>store.official[s.n]);
+const myStages=()=>exOpen()?ALLST:STAGES;
 const PERIOD={from:new Date(2026,10,19),to:new Date(2027,1,26,23,59,59)};
 const stIds=st=>st.upto?FLOW.slice(0,FLOW.indexOf(st.upto)+1):[];
 const stCount=st=>st.upto?stIds(st).reduce((a,id)=>a+MI[id].pts.length,0):12;
@@ -627,7 +707,7 @@ function limLine(st){const o=offOf(st.n);
   if(o&&o.sec!=null)return `<b class="pass">合格 ${o.sec.toFixed(1)}秒</b>`;
   return `<b>${st.limit}秒</b>${st.upto?` · ${stCount(st)}穴`:" · 12経"}`;}
 function askTime(n,init,done){
-  const st=STAGES[n-1];
+  const st=ALLST[n-1];
   let pre=init;
   if(pre==null){const l=store.logs.find(x=>x.mode==="rally"&&x.stage===n&&x.status!=="quit"&&Date.now()-x.t<6*3600e3);if(l)pre=l.sec;}
   let v=pre!=null?pre.toFixed(1):"",warned=false;
@@ -661,9 +741,9 @@ function askTime(n,init,done){
   draw();
 }
 function offSection(){
-  const list=STAGES.filter(s=>offOf(s.n));
+  const list=myStages().filter(s=>offOf(s.n));
   if(!list.length)return "";
-  return `<section><div class="sec-h"><h2>本番の合格記録</h2><span>${list.length} / ${STAGES.length}段階</span></div>
+  return `<section><div class="sec-h"><h2>本番の合格記録</h2><span>${list.length} / ${myStages().length}段階</span></div>
     <div class="box recent">${list.map(st=>{const o=offOf(st.n);
       return `<div class="lrow"><span class="omini">${offStamp(st.n)}</span><div style="min-width:0"><div class="t">第${st.n}段階 ${esc(st.label)}</div><div class="d">${fmtDay(o.t)} 合格 · 制限${st.limit}秒</div></div><span class="ptime">${o.sec!=null?o.sec.toFixed(1)+"秒":"—"}</span></div>`;}).join("")}</div></section>`;
 }
@@ -720,7 +800,7 @@ function setTab(t){
   render();$("#v-"+t).scrollTop=0;
 }
 function render(){
-  document.body.classList.toggle("nofuri",!store.furi);
+  document.body.classList.toggle("nofuri",!store.furi);applyTheme();
   if(store.tab==="prac")renderPrac();else if(store.tab==="log")renderLog();else if(store.tab==="zukan")Zukan.show();else if(store.tab==="gacha")Gacha.render();else renderRally();
 }
 function toggles(){
@@ -749,7 +829,9 @@ function renderRally(){
   const pracN=STAGES.filter(s=>stStat(s.n).clears>0).length;
   const nx=STAGES.find(s=>!store.official[s.n]);
   let msg,mood="normal";
-  if(!nx){msg="全9段階コンプリート！<b>40点満点</b>おめでとう〜！";mood="happy";}
+  const exNx=exOpen()?EXST.find(s=>!store.official[s.n]):null;
+  if(!nx&&exNx){msg=`全9段階コンプリート！<b>40点満点</b>おめでとう〜！ 次は解放チャレンジ<b>第${exNx.n}段階「${exNx.label}」</b>だよ`;mood="happy";}
+  else if(!nx){msg="解放チャレンジまで全13段階コンプリート！ 肝経まで完ぺき、すごすぎる〜！";mood="happy";}
   else{const cnt=stCount(nx);
     msg=`${P.tomorrow?"あしたから本番スタート！<br>":""}次は<b>第${nx.n}段階「${nx.label}」</b>。${cnt}${stUnit(nx)}を${nx.limit}秒、1つ<b>${(nx.limit/cnt).toFixed(2)}秒</b>ペースだよ`;
     if(stStat(nx.n).clears)msg+="。練習はクリア済み、本番もいける！";}
@@ -771,8 +853,9 @@ function renderRally(){
           <span class="ring"><span class="no">${st.n}</span>${off?offStamp(st.n):""}</span>
           <span class="nm">${st.short}</span><span class="lim">${limLine(st)}</span>
           ${s.clears&&!off?`<span class="pb">練習○</span>`:""}</button>`;}).join("")}</div>
-      ${nx?`<button class="t-stamp" id="tStamp"><span class="ic">${stampSVG("合格","先生","確認")}</span><span><b>先生がスタンプを押す</b><small>本番に合格したら、先生が暗証番号を入れて押します</small></span></button>`:""}
+      ${nx||exNx?`<button class="t-stamp" id="tStamp"><span class="ic">${stampSVG("合格","先生","確認")}</span><span><b>先生がスタンプを押す</b><small>本番に合格したら、先生が暗証番号を入れて押します</small></span></button>`:""}
     </section>
+    ${exSection(offN,exNx)}
     <section class="box rules">
       <div class="sec-h"><h2>チャレンジのルール</h2></div>
       <ol>
@@ -784,14 +867,59 @@ function renderRally(){
     </section>
   </div>`;
   $$("[data-stage]",$("#v-rally")).forEach(b=>b.onclick=()=>openStage(+b.dataset.stage));
+  $$("[data-th]",$("#v-rally")).forEach(b=>b.onclick=()=>{store.theme=b.dataset.th;save();applyTheme();renderRally();});
   const ts=$("#tStamp");if(ts)ts.onclick=()=>askPin("合格スタンプを押す",()=>pickStage());
 }
+const LOCK=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" fill="currentColor"/><path class="shk" d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+function exSection(offN,exNx){
+  if(!exOpen())return `<section class="ex-sec locked" aria-label="解放チャレンジ（未解放）">
+      <div class="ex-head"><div><small>LOCKED</small><h2><span class="ex-lk">${LOCK}</span>解放チャレンジ</h2></div><span class="ex-cnt">${offN}<small>/9</small></span></div>
+      <p class="ex-lead">第1〜9段階の本番スタンプを<b>ぜんぶ</b>集めると解放！ 心包経・三焦経・胆経・肝経に挑戦できて、アプリが<b>ロイヤルゴールド</b>に変身します。</p>
+      <div class="ex-prog"><i style="width:${offN/9*100}%"></i></div>
+      <div class="ex-peek">${EXST.map(st=>`<span><b>${st.n}</b>${st.short}</span>`).join("")}</div>
+    </section>`;
+  return `<section class="ex-sec open" aria-label="解放チャレンジ">
+      <div class="ex-head"><div><small>UNLOCKED</small><h2>解放チャレンジ</h2></div></div>
+      <p class="ex-lead">腎経のその先へ。2年生で習う心包経〜肝経まで、同じルールで暗唱しよう（成績の40点には入らないボーナス段階）。</p>
+      <div class="stamps ex">${EXST.map(st=>{const s=stStat(st.n),off=store.official[st.n];
+        return `<button class="slot ${off?"off":""} ${s.clears?"prac":""} ${exNx&&exNx.n===st.n?"next":""}" data-stage="${st.n}" aria-label="第${st.n}段階 ${st.label} 制限${st.limit}秒${off?" 合格済み":""}">
+          <span class="ring"><span class="no">${st.n}</span>${off?offStamp(st.n):""}</span>
+          <span class="nm">${st.short}</span><span class="lim">${limLine(st)}</span>
+          ${s.clears&&!off?`<span class="pb">練習○</span>`:""}</button>`;}).join("")}</div>
+      <div class="ex-theme-row"><span>アプリの色</span><div class="seg ex-theme" role="group" aria-label="アプリの色"><button data-th="royal" aria-pressed="${store.theme!=="orange"}">ロイヤル</button><button data-th="orange" aria-pressed="${store.theme==="orange"}">オレンジ</button></div></div>
+    </section>`;
+}
+// 解放したらロイヤル（紫×金）の配色。記録の画面ではなくホームの「解放チャレンジ」で切り替えられる
+function applyTheme(){
+  const on=exOpen()&&store.theme!=="orange";
+  document.body.classList.toggle("royal",on);
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=on?"#FAF6FF":"#FFF5EB";
+}
+function unlockShow(){
+  if($("#unlock"))return;
+  store.exSeen=1;save();
+  const u=document.createElement("div");u.id="unlock";u.setAttribute("role","dialog");u.setAttribute("aria-modal","true");u.setAttribute("aria-label","解放チャレンジ オープン");
+  u.innerHTML=`<div class="ul-rays"></div><div class="ul-card">
+      <div class="ul-lock">${LOCK}</div>
+      <p class="ul-sub">第1〜9段階 コンプリート！</p>
+      <h2>解放チャレンジ<br>オープン！</h2>
+      <div class="ul-list">${EXST.map(st=>`<span><b>${st.n}</b>${st.short}<small>${st.limit}秒</small></span>`).join("")}</div>
+      <p class="ul-txt">心包経から肝経まで、4つの段階に挑戦できるようになりました。<br>アプリも<b>ロイヤルゴールド</b>に変身！</p>
+      <button class="ul-go" id="ulGo">ロイヤルに変身する</button>
+      <button class="ul-skip" id="ulKeep">オレンジのままにする</button></div>`;
+  document.body.appendChild(u);
+  setTimeout(()=>{sfx.pon();buzz([30,40,60]);},650);setTimeout(()=>{confetti();sfx.fanfare();},1100);
+  const close=th=>{store.theme=th;save();u.classList.add("bye");
+    setTimeout(()=>{u.remove();applyTheme();render();if(th==="royal"){document.body.classList.add("royal-in");setTimeout(()=>document.body.classList.remove("royal-in"),900);confetti();}},380);};
+  $("#ulGo",u).onclick=()=>close("royal");
+  $("#ulKeep",u).onclick=()=>close("orange");
+}
 function openStage(n){
-  const st=STAGES[n-1],s=stStat(n),cnt=stCount(st),off=store.official[n];
+  const st=ALLST[n-1],s=stStat(n),cnt=stCount(st),off=store.official[n];
   const sc=openSheet(`
     <div class="sg-head"><div class="sg-no">${n}<small>段階</small></div><div style="min-width:0"><h3>${st.label}</h3>
       <p class="sg-sub">${st.upto?stIds(st).map(id=>MI[id].short).join(" → "):"肺経から肝経まで、12経の正式名称"}</p></div></div>
-    <div class="facts"><div><b>${st.limit}<small>秒</small></b>制限時間</div><div><b>${cnt}<small>${stUnit(st)}</small></b>暗唱する数</div><div><b>${(st.limit/cnt).toFixed(2)}<small>秒</small></b>1つあたり</div><div><b>${st.pt}<small>点</small></b>累計${st.cum}点</div></div>
+    <div class="facts"><div><b>${st.limit}<small>秒</small></b>制限時間</div><div><b>${cnt}<small>${stUnit(st)}</small></b>暗唱する数</div><div><b>${(st.limit/cnt).toFixed(2)}<small>秒</small></b>1つあたり</div>${st.ex?`<div><b>EX</b>解放チャレンジ</div>`:`<div><b>${st.pt}<small>点</small></b>累計${st.cum}点</div>`}</div>
     <div class="mystat">挑戦 ${s.tries}回 · 練習クリア ${s.clears}回 · ベスト ${s.best!=null?fmtS(s.best):"—"}</div>
     <div class="seg wide" role="group" aria-label="挑戦のしかた"><button data-rs="oral" aria-pressed="${store.rstyle==="oral"}">本番形式</button><button data-rs="card" aria-pressed="${store.rstyle==="card"}">カードめくり</button></div>
     <p class="hint" id="rsHint"></p>
@@ -815,10 +943,10 @@ function openStage(n){
 }
 // 先生：段階をえらんで押す
 function pickStage(){
-  const nx=(STAGES.find(s=>!store.official[s.n])||{}).n;
+  const nx=(myStages().find(s=>!store.official[s.n])||{}).n;
   const sc=openSheet(`<div class="pin"><div class="pin-ic">${stampSVG("合格","先生","確認")}</div><h3>どの段階に押しますか？</h3>
     <p class="hint">本番で合格した段階をえらんでください</p>
-    <div class="pick">${STAGES.map(st=>{const off=store.official[st.n];return `<button class="pk ${st.n===nx?"next":""}" data-pk="${st.n}" ${off?"disabled":""}><b>${st.n}</b><span>${st.short}</span>${off?"<small>合格済み</small>":""}</button>`;}).join("")}</div>
+    <div class="pick">${myStages().map(st=>{const off=store.official[st.n];return `<button class="pk ${st.n===nx?"next":""}" data-pk="${st.n}" ${off?"disabled":""}><b>${st.n}</b><span>${st.short}</span>${off?"<small>合格済み</small>":""}</button>`;}).join("")}</div>
     <button class="btn-s" id="pkCancel" style="align-self:stretch">やめる</button></div>`);
   $$("[data-pk]",sc).forEach(b=>b.onclick=()=>stampStage(+b.dataset.pk));
   $("#pkCancel",sc).onclick=closeSheet;
@@ -827,7 +955,8 @@ function stampStage(n){
   askTime(n,null,sec=>{store.official[n]={t:Date.now(),sec};save();closeSheet();if(store.tab!=="rally")setTab("rally");else renderRally();
     slam(offStamp(n));setTimeout(()=>{confetti();sfx.fanfare();},350);
     toast(`第${n}段階 合格${sec!=null?`（${sec.toFixed(1)}秒）`:""}スタンプを押しました`);
-    try{Gacha.bonus(100,"本番合格ボーナス");}catch(e){}});
+    try{Gacha.bonus(100,"本番合格ボーナス");}catch(e){}
+    if(n<=9&&exOpen()&&!store.exSeen)setTimeout(unlockShow,2200);});
 }
 function startStage(n,style){closeSheet();if(style==="oral")startOral(n);else start({mode:"rally",stage:n});}
 
@@ -860,7 +989,7 @@ function recordRally({stage,style,sec,status,laps,fail}){
 // ===== 本番形式（タイマーだけ） =====
 function startOral(n){
   cleanupPlay();
-  const st=STAGES[n-1];
+  const st=ALLST[n-1];
   const segs=st.upto?stIds(st).map(id=>({id,label:MI[id].short,cnt:MI[id].pts.length})):FLOW.map((id,i)=>({id,label:String(i+1),cnt:1}));
   R={n,st,segs,total:sum(segs.map(s=>s.cnt)),lap:0,laps:[],t0:0,running:false,ended:false,state:null,lastTick:null,overSig:false};
   const p=$("#play");p.style.setProperty("--acc","var(--or)");p.dataset.state="";
@@ -941,14 +1070,14 @@ function giveOral(){
 
 // ===== スタンプラリー結果 =====
 function splitChart(l){
-  const st=STAGES[l.stage-1];if(!st.upto||!l.laps.length)return"";
+  const st=ALLST[l.stage-1];if(!st.upto||!l.laps.length)return"";
   const ids=stIds(st);if(ids.length<2)return"";
   const total=stCount(st),rows=ids.map((id,i)=>({id,lap:l.laps[i],tgt:st.limit*MI[id].pts.length/total}));
   const scale=Math.max(...rows.map(r=>Math.max(r.lap||0,r.tgt)))*1.08;
   return `<div class="split"><p class="label">経絡ごとのタイム <span>｜ 黒い線＝目安ペース</span></p>${rows.map(r=>`<div class="sr" style="--c:${col(r.id)}"><span>${MI[r.id].short}</span><span class="sb"><i style="width:${r.lap!=null?r.lap/scale*100:0}%"></i><b style="left:${r.tgt/scale*100}%"></b></span><span class="sd ${r.lap==null?"":r.lap>r.tgt?"slow":"fast"}">${r.lap==null?"—":r.lap.toFixed(1)+"秒"}</span></div>`).join("")}</div>`;
 }
 function rallyResult(l){
-  const st=STAGES[l.stage-1];
+  const st=ALLST[l.stage-1];
   const others=store.logs.filter(x=>x!==l&&x.mode==="rally"&&x.stage===l.stage&&x.status==="clear");
   const prevBest=others.length?Math.min(...others.map(x=>x.sec)):null;
   let head;
@@ -966,7 +1095,7 @@ function rallyResult(l){
   let chain="";
   if(l.status==="fail"&&l.fail&&st.upto){const m=MI[l.fail.m];
     chain=`<div><p class="label">${m.name}</p><div class="chain">${m.pts.map((p,i)=>`<span class="${i<l.fail.i?"":i===l.fail.i?"no":"rest"}">${esc(p.n)}</span>`).join("")}</div></div>`;}
-  const nextOk=l.status==="clear"&&l.stage<9;
+  const nextOk=l.status==="clear"&&(l.stage<9||(exOpen()&&l.stage<13));
   const sc=openSheet(`<div class="rr">${head}</div>${splitChart(l)}${chain}
     ${l.status==="clear"&&!store.official[l.stage]?`<button class="btn-off big" id="rStamp">本番の合格なら：先生がスタンプを押す</button>`:""}
     <div class="actions">
@@ -1041,14 +1170,14 @@ function renderPrac(){
 // ===== 記録画面 =====
 function logTitle(l){
   if(l.mode==="zukan")return `ずかん ${l.kind==="where"?"場所あて":"名前あて"} ${MI[l.ids[0]].name}`;
-  if(l.mode==="rally")return `ラリー 第${l.stage}段階 ${STAGES[l.stage-1].label}`;
+  if(l.mode==="rally")return `ラリー 第${l.stage}段階 ${ALLST[l.stage-1].label}`;
   if(l.mode==="single")return MI[l.ids[0]].name;
   if(l.mode==="cumul")return `累積 ${MI[l.ids[0]].name}${l.win?`（直近${l.win}穴）`:""}`;
   return `連続 ${MI[l.ids[0]].short}→${MI[l.ids[l.ids.length-1]].short}`;
 }
 function logDetail(l){
   if(l.mode==="zukan")return `${l.correct}/${l.total}正解${l.misses&&l.misses.length?` · ミス：${l.misses.slice(0,3).join("・")}${l.misses.length>3?"…":""}`:""} · ${fmt(l.sec)} · ${fmtDate(l.t)}`;
-  if(l.mode==="rally"){const st=STAGES[l.stage-1];
+  if(l.mode==="rally"){const st=ALLST[l.stage-1];
     const s={clear:"クリア",over:"時間オーバー",fail:l.fail?`${l.fail.n}でつまった`:"つまった",quit:"ギブアップ"}[l.status];
     return `${s} · ${l.sec.toFixed(1)}/${st.limit}秒 · ${l.style==="oral"?"本番形式":"カード"} · ${fmtDate(l.t)}`;}
   if(l.mode==="cumul"){
@@ -1069,7 +1198,7 @@ function logRow(l){
   return `<div class="lrow"><span class="dots">${dots}</span><div style="min-width:0"><div class="t">${esc(logTitle(l))}</div><div class="d">${esc(logDetail(l))}</div></div>${b}</div>`;
 }
 function renderLog(){
-  const rows=STAGES.map(st=>{
+  const rows=myStages().map(st=>{
     const ls=store.logs.filter(l=>l.mode==="rally"&&l.stage===st.n&&(l.status==="clear"||l.status==="over"));
     const best=ls.length?Math.min(...ls.map(l=>l.sec)):null,scale=Math.max(st.limit/.78,best||0)*1.02;
     return `<div class="br"><span class="bl"><em>${st.n}</em>${st.upto?(st.n>2?"〜":"")+MI[st.upto].short:"正式名称"}</span><span class="bt">${best!=null?`<i class="${best<=st.limit?"":"ng"}" style="width:${best/scale*100}%"></i>`:""}<b style="left:${st.limit/scale*100}%"></b></span>
@@ -1099,7 +1228,7 @@ function start(o){
   cleanupPlay();
   const mode=o.mode;let items,total,extra={},offset=0;
   if(mode==="cumul"){items=buildCumul(o.ids[0],o.win||0);total=MI[o.ids[0]].pts.length;}
-  else if(mode==="rally"){const st=STAGES[o.stage-1];
+  else if(mode==="rally"){const st=ALLST[o.stage-1];
     items=st.upto?buildSeq(stIds(st)).seq.filter(x=>x.k==="p"):FLOW.map((id,i)=>({k:"n",m:id,i,n:MI[id].name,y:MI[id].yomi,gi:i}));
     total=items.length;extra={stage:o.stage,limit:st.limit,laps:[],armed:false,state:null,lastTick:null,overSig:false};}
   else{const b=buildSeq(o.ids);let k=0;offset=o.fromGi||0;
@@ -1169,7 +1298,7 @@ function paint(dir){
     $("#ng").disabled=it.k!=="p";$("#undo").disabled=S.idx===0;anim(card,dir);return;
   }
   if(S.mode==="rally"){
-    const st=STAGES[S.stage-1];
+    const st=ALLST[S.stage-1];
     $("#mn").textContent=`第${S.stage}段階 · ${it.k==="n"?st.label:m.name}`;
     $("#ct").textContent=`${S.idx} / ${S.total}`;
     const pv=S.items[S.idx-1];
@@ -1294,6 +1423,8 @@ document.addEventListener("keydown",e=>{
 
 // 起動
 Gacha.init();
+applyTheme();
+if(exOpen()&&!store.exSeen)setTimeout(unlockShow,700);
 $("#tabbar").innerHTML=[["rally","stamp","スタンプ"],["prac","cards","練習"],["zukan","body","経絡ずかん"],["gacha","gacha","ツボガチャ"],["log","chart","記録"]].map(([t,ic,l])=>`<button data-tab="${t}">${ICON[ic]}<span>${l}</span></button>`).join("");
 $$("#tabbar button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 if(location.hash==="#zukan"||location.hash==="#gacha")store.tab=location.hash.slice(1);

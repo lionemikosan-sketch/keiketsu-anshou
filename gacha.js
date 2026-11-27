@@ -59,7 +59,7 @@ const pool=r=>cards().filter(c=>c.r===r);
 // ---------- ポイント ----------
 const dayKey=(t=Date.now())=>{const d=new Date(t);return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;};
 function ptsFor(l){
-  if(l.mode==="rally"){const s=STAGES[l.stage-1],cnt=s?stCount(s):10;
+  if(l.mode==="rally"){const s=(typeof ALLST!=="undefined"?ALLST:STAGES)[l.stage-1],cnt=s?stCount(s):10;
     if(l.status==="clear")return {p:cnt+20,why:`第${l.stage}段階クリア`};
     if(l.status==="over")return {p:Math.round(cnt/2)+5,why:`第${l.stage}段階 完走`};
     if(l.status==="fail")return {p:5,why:"スタンプラリーに挑戦"};
@@ -117,21 +117,31 @@ function machine(){
 }
 function capsule(r){return `<span class="g-cap c${r}"><i class="t"></i><i class="b"></i><b class="sh"></b></span>`;}
 
-// カード（大）
-function card(c,{isNew=false,cnt=0}={}){
-  const m=MI[c.m],R=RAR[c.r];
+// カード（大）：おもて＝位置図と肩書き、うら＝取り方とおもな効果（tsubo-info.js）
+const info=c=>typeof TSUBO_INFO!=="undefined"&&TSUBO_INFO[c.m]?TSUBO_INFO[c.m][c.i]:null;
+const NOTE="効果は、東洋医学で伝えられてきた主治と、いまよく使われる症状の例です。";
+function card(c,{isNew=false,cnt=0,flip=true}={}){
+  const m=MI[c.m],R=RAR[c.r],inf=info(c),fl=flip&&inf;
   const art=typeof Zukan!=="undefined"&&Zukan.mini?Zukan.mini(c.m,c.i):"";
-  return `<div class="tcard r${c.r}" style="--mc:${col(c.m)}">
+  const top=`<div class="tc-top"><span class="tc-code">${m.short} ${c.i+1}</span>${stars(c.r)}</div>`;
+  return `<div class="tcard r${c.r} ${fl?"can-flip":""}" style="--mc:${col(c.m)}" ${fl?'role="button" aria-label="カードを裏返す"':""}><div class="tc-flip">
     <div class="tc-in">
       ${isNew?`<span class="tc-new">NEW!</span>`:""}
-      <div class="tc-top"><span class="tc-code">${m.short} ${c.i+1}</span>${stars(c.r)}</div>
-      <div class="tc-art">${art}</div>
+      ${top}
+      <div class="tc-art">${art}${fl?`<span class="tc-turn">↻ 取り方・効果</span>`:""}</div>
       <div class="tc-name">${ruby(c.n,c.y)}</div>
       <div class="tc-mer"><i></i>${esc(m.name)}</div>
       <div class="tc-tags">${c.tags.length?c.tags.map(t=>`<span>${esc(t)}</span>`).join(""):`<span class="none">要穴の肩書きなし</span>`}</div>
       <div class="tc-foot"><span>No.${String(c.no).padStart(3,"0")}</span><b>${R.name}</b>${cnt>1?`<span class="tc-cnt">×${cnt}</span>`:"<span></span>"}</div>
-    </div></div>`;
+    </div>
+    ${fl?`<div class="tc-back">${top}<div class="tb-name">${ruby(c.n,c.y)}</div>${infoHTML(inf)}<span class="tc-turn back">↻ おもてへ</span></div>`:""}
+  </div></div>`;
 }
+function infoHTML(inf){
+  return `<div class="tb-sec"><h4>取り方</h4><p>${esc(inf[0])}</p></div><div class="tb-sec eff"><h4>おもな効果</h4><p>${esc(inf[1])}</p></div><p class="tb-note">${NOTE}</p>`;
+}
+// どこに置いたカードでも、タップで裏返す
+document.addEventListener("click",e=>{const t=e.target.closest(".tcard.can-flip");if(!t)return;t.classList.toggle("flipped");tone(t.classList.contains("flipped")?880:660,.07,"sine",.16);buzz(8);});
 
 // ---------- ガチャを引く ----------
 function roll(minR=0){
@@ -199,7 +209,7 @@ function play(res,n){
     stageEl.innerHTML=`<div class="gx-burst"></div><div class="gx-card">${card(c,{isNew,cnt:st().got[c.id]})}</div>`;
     ov.classList.add("shown");gsfx.open(c.r);buzz(c.r>=3?[40,30,60]:30);
     if(c.r>=3&&!skip)setTimeout(()=>{confetti();sfx.fanfare();},300);
-    msg.innerHTML=isNew?`<b>${RAR[c.r].name}</b>「${esc(c.n)}」をゲット！`:`もう持ってた！ かけら <b>+${back}pt</b>`;
+    msg.innerHTML=(isNew?`<b>${RAR[c.r].name}</b>「${esc(c.n)}」をゲット！`:`もう持ってた！ かけら <b>+${back}pt</b>`)+"<br><small>カードをタップすると、取り方と効果が見られるよ</small>";
     actions();
   }
   // 10連
@@ -231,8 +241,8 @@ function play(res,n){
   }
   function zoom(k){
     const {c,isNew}=res[k];
-    const z=document.createElement("div");z.className="gx-zoom";z.innerHTML=`<div class="gx-card">${card(c,{isNew,cnt:st().got[c.id]})}</div><p>タップでもどる</p>`;
-    z.onclick=()=>z.remove();ov.appendChild(z);tone(660,.08,"sine",.2);
+    const z=document.createElement("div");z.className="gx-zoom";z.innerHTML=`<div class="gx-card">${card(c,{isNew,cnt:st().got[c.id]})}</div><p>カードをタップで裏返す・外側をタップでもどる</p>`;
+    z.onclick=e=>{if(!e.target.closest(".tcard"))z.remove();};ov.appendChild(z);tone(660,.08,"sine",.2);
   }
   function actions(){
     const g=st(),cost=n===10?COST10:COST;
@@ -319,8 +329,9 @@ function detail(id){
   const list=cards(),k=list.indexOf(c);
   const sc=openSheet(`<div class="dt">
       <div class="dt-nav"><button class="dt-arrow" id="dtPrev" aria-label="前のツボ" ${k?"":"disabled"}>‹</button>
-        ${n?card(c,{cnt:n}):`<div class="tcard none r${c.r}"><div class="tc-in"><div class="tc-top"><span class="tc-code">${esc(MI[c.m].short)} ${c.i+1}</span>${stars(c.r)}</div><div class="tc-q">？</div><p class="tc-yet">まだ出ていないツボです<br>ガチャで見つけよう！</p><div class="tc-foot"><span>No.${String(c.no).padStart(3,"0")}</span><b>${RAR[c.r].name}</b><span></span></div></div></div>`}
+        ${n?card(c,{cnt:n,flip:false}):`<div class="tcard none r${c.r}"><div class="tc-in"><div class="tc-top"><span class="tc-code">${esc(MI[c.m].short)} ${c.i+1}</span>${stars(c.r)}</div><div class="tc-q">？</div><p class="tc-yet">まだ出ていないツボです<br>ガチャで見つけよう！</p><div class="tc-foot"><span>No.${String(c.no).padStart(3,"0")}</span><b>${RAR[c.r].name}</b><span></span></div></div></div>`}
         <button class="dt-arrow" id="dtNext" aria-label="次のツボ" ${k<list.length-1?"":"disabled"}>›</button></div>
+      ${n&&info(c)?`<div class="dt-info" style="--mc:${col(c.m)}">${infoHTML(info(c))}</div>`:""}
       ${n?`<button class="btn-p" id="dtMap">経絡ずかんで場所を見る</button>`:""}
       <button class="btn-s" id="dtClose">とじる</button></div>`);
   $("#dtPrev",sc).onclick=()=>detail(list[k-1].id);

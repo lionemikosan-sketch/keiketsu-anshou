@@ -16,6 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap">
+<link rel="stylesheet" href="zukan.css?v=202611272230">
+<link rel="stylesheet" href="gacha.css?v=202611272230">
 <style>
 /* Layout: phone app shell — scrolling tab views (スタンプラリー / 練習 / 記録) over a bottom tab bar; play screens and sheets float above it. Bright orange "stamp card" look, chunky sticker cards. */
 :root{
@@ -34,13 +36,27 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 h1,h2,h3{text-wrap:balance}
 
+.t-stamp{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;border:2px dashed #F3A99C;background:#FFF8F6;border-radius:18px;padding:10px 14px;text-align:left;color:var(--red)}
+.t-stamp .ic{flex:none;width:44px;color:var(--red)}
+.t-stamp .ic .stamp{transform:rotate(-12deg)}
+.t-stamp b{display:block;font-size:15px;font-weight:900}
+.t-stamp small{display:block;font-size:11.5px;font-weight:700;color:var(--mute)}
+.t-stamp:active{transform:translateY(2px)}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.pk{border:2px solid var(--line);background:var(--paper);border-radius:16px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:0;box-shadow:0 3px 0 var(--line);min-width:0}
+.pk b{font-size:20px;font-weight:900;line-height:1.2;color:var(--or)}
+.pk span{font-size:12px;font-weight:800;white-space:nowrap}
+.pk small{font-size:10.5px;font-weight:800;color:var(--red)}
+.pk.next{border-color:var(--or);background:var(--soft2)}
+.pk:disabled{opacity:.5;box-shadow:none}
+.btn-off.big{align-self:stretch;padding:12px;font-size:15px}
 /* ---------- shell ---------- */
 #shell{height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #views{flex:1;min-height:0;position:relative}
 .view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-left:var(--gut-l);padding-right:var(--gut-r);padding-block:14px 28px}
 .wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
-.tabbar{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--paper);border-top:2px solid var(--line);padding:6px var(--gut-r) max(8px,env(safe-area-inset-bottom,0px)) var(--gut-l)}
-.tabbar button{border:0;background:transparent;border-radius:16px;padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11.5px;font-weight:800;color:var(--mute)}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--paper);border-top:2px solid var(--line);padding:6px var(--gut-r) max(8px,env(safe-area-inset-bottom,0px)) var(--gut-l)}
+.tabbar button{border:0;background:transparent;border-radius:16px;padding:6px 1px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;white-space:nowrap;letter-spacing:-.04em;font-weight:800;color:var(--mute)}
 .tabbar svg{width:24px;height:24px}
 .tabbar button[aria-current="page"]{color:var(--or);background:var(--soft2)}
 
@@ -384,12 +400,16 @@ h1,h2,h3{text-wrap:balance}
   <main id="views">
     <section id="v-rally" class="view" aria-label="スタンプラリー"></section>
     <section id="v-prac" class="view" aria-label="練習" hidden></section>
+    <section id="v-zukan" class="view" aria-label="経絡ずかん" hidden></section>
+    <section id="v-gacha" class="view" aria-label="ツボガチャ" hidden></section>
     <section id="v-log" class="view" aria-label="記録" hidden></section>
   </main>
   <nav class="tabbar" id="tabbar" aria-label="画面切り替え"></nav>
 </div>
 <div id="play" hidden></div>
 
+<script src="zukan.js?v=202611272230"></script>
+<script src="gacha.js?v=202611272230"></script>
 <script>
 // ===== 経穴データ（流注順・WHO標準／教科書準拠 361穴） =====
 const RAW = [
@@ -447,7 +467,7 @@ const stUnit=st=>st.upto?"穴":"経";
 
 // ===== 保存（この端末のブラウザ内のみ） =====
 const KEY="keiketsu-anshou-v1";
-let store={logs:[],furi:true,sound:true,contFrom:"LU",contExtra:false,single:"flow",win:0,official:{},tab:"rally",rstyle:"oral"};
+let store={zqMer:"LU",logs:[],furi:true,sound:true,contFrom:"LU",contExtra:false,single:"flow",win:0,official:{},tab:"rally",rstyle:"oral"};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)store=Object.assign(store,s);}catch(e){}
 if(!store.official||typeof store.official!=="object")store.official={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
@@ -468,6 +488,8 @@ function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
 function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1900);}
 
 const ICON={
+  body:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.6" r="2.6" fill="currentColor"/><path d="M6 9.5h12M12 8.5v6.5M12 15l-3.2 6.5M12 15l3.2 6.5M6.5 9.5l-1.5 5M17.5 9.5l1.5 5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  gacha:`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.5" r="6.8" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M5.2 9.5h13.6" stroke="currentColor" stroke-width="2.3"/><rect x="6" y="16.2" width="12" height="5.3" rx="2.2" fill="currentColor"/><circle cx="9.3" cy="6.6" r="1.4" fill="currentColor"/></svg>`,
   x:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>`,
   undo:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L3.5 8.5 8 13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 8.5h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`,
   snd:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9h4l5-4v14l-5-4h-4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
@@ -588,6 +610,8 @@ function openSheet(html,lock=false){
   closeSheet();
   const sc=document.createElement("div");sc.className="scrim";sc.id="scrim";
   sc.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
+  const t0=performance.now();
+  sc.addEventListener("click",e=>{if(performance.now()-t0<450){e.stopPropagation();e.preventDefault();}},true);
   if(!lock)sc.addEventListener("click",e=>{if(e.target===sc)closeSheet();});
   document.body.appendChild(sc);
   setTimeout(()=>{const b=sc.querySelector(".btn-p");b&&b.focus({preventScroll:true});},60);
@@ -691,13 +715,13 @@ function askPin(title,onOk){
 // ===== タブ =====
 function setTab(t){
   store.tab=t;save();
-  for(const v of ["rally","prac","log"])$("#v-"+v).hidden=v!==t;
+  for(const v of ["rally","prac","zukan","gacha","log"])$("#v-"+v).hidden=v!==t;
   $$("#tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===t?"page":"false"));
   render();$("#v-"+t).scrollTop=0;
 }
 function render(){
   document.body.classList.toggle("nofuri",!store.furi);
-  if(store.tab==="prac")renderPrac();else if(store.tab==="log")renderLog();else renderRally();
+  if(store.tab==="prac")renderPrac();else if(store.tab==="log")renderLog();else if(store.tab==="zukan")Zukan.show();else if(store.tab==="gacha")Gacha.render();else renderRally();
 }
 function toggles(){
   return `<div class="toggles"><button class="pill-toggle" data-tg="sound" aria-pressed="${store.sound}"><span class="dot"></span>効果音</button><button class="pill-toggle" data-tg="furi" aria-pressed="${store.furi}"><span class="dot"></span>ふりがな</button></div>`;
@@ -747,6 +771,7 @@ function renderRally(){
           <span class="ring"><span class="no">${st.n}</span>${off?offStamp(st.n):""}</span>
           <span class="nm">${st.short}</span><span class="lim">${limLine(st)}</span>
           ${s.clears&&!off?`<span class="pb">練習○</span>`:""}</button>`;}).join("")}</div>
+      ${nx?`<button class="t-stamp" id="tStamp"><span class="ic">${stampSVG("合格","先生","確認")}</span><span><b>先生がスタンプを押す</b><small>本番に合格したら、先生が暗証番号を入れて押します</small></span></button>`:""}
     </section>
     <section class="box rules">
       <div class="sec-h"><h2>チャレンジのルール</h2></div>
@@ -759,6 +784,7 @@ function renderRally(){
     </section>
   </div>`;
   $$("[data-stage]",$("#v-rally")).forEach(b=>b.onclick=()=>openStage(+b.dataset.stage));
+  const ts=$("#tStamp");if(ts)ts.onclick=()=>askPin("合格スタンプを押す",()=>pickStage());
 }
 function openStage(n){
   const st=STAGES[n-1],s=stStat(n),cnt=stCount(st),off=store.official[n];
@@ -781,13 +807,27 @@ function openStage(n){
   $$("[data-rs]",sc).forEach(b=>b.onclick=()=>{store.rstyle=b.dataset.rs;save();$$("[data-rs]",sc).forEach(x=>x.setAttribute("aria-pressed",x===b));hint();});
   $("#goStage",sc).onclick=()=>startStage(n,store.rstyle);
   const os=$("#offSet",sc);
-  if(os)os.onclick=()=>askPin(`第${n}段階に合格スタンプを押す`,()=>askTime(n,null,sec=>{store.official[n]={t:Date.now(),sec};save();closeSheet();renderRally();
-    slam(offStamp(n));setTimeout(()=>{confetti();sfx.fanfare();},350);
-    toast(`第${n}段階 合格${sec!=null?`（${sec.toFixed(1)}秒）`:""}スタンプを押しました`);}));
+  if(os)os.onclick=()=>askPin(`第${n}段階に合格スタンプを押す`,()=>stampStage(n));
   const ot=$("#offTime",sc);
   if(ot)ot.onclick=()=>askPin(`第${n}段階の合格タイムを直す`,()=>askTime(n,off.sec,sec=>{store.official[n]={t:off.t,sec};save();renderRally();openStage(n);toast("合格タイムを記録しました");}));
   const ou=$("#offUndo",sc);
   if(ou)ou.onclick=()=>askPin(`第${n}段階のスタンプを取り消す`,()=>{delete store.official[n];save();renderRally();openStage(n);toast("スタンプを取り消しました");});
+}
+// 先生：段階をえらんで押す
+function pickStage(){
+  const nx=(STAGES.find(s=>!store.official[s.n])||{}).n;
+  const sc=openSheet(`<div class="pin"><div class="pin-ic">${stampSVG("合格","先生","確認")}</div><h3>どの段階に押しますか？</h3>
+    <p class="hint">本番で合格した段階をえらんでください</p>
+    <div class="pick">${STAGES.map(st=>{const off=store.official[st.n];return `<button class="pk ${st.n===nx?"next":""}" data-pk="${st.n}" ${off?"disabled":""}><b>${st.n}</b><span>${st.short}</span>${off?"<small>合格済み</small>":""}</button>`;}).join("")}</div>
+    <button class="btn-s" id="pkCancel" style="align-self:stretch">やめる</button></div>`);
+  $$("[data-pk]",sc).forEach(b=>b.onclick=()=>stampStage(+b.dataset.pk));
+  $("#pkCancel",sc).onclick=closeSheet;
+}
+function stampStage(n){
+  askTime(n,null,sec=>{store.official[n]={t:Date.now(),sec};save();closeSheet();if(store.tab!=="rally")setTab("rally");else renderRally();
+    slam(offStamp(n));setTimeout(()=>{confetti();sfx.fanfare();},350);
+    toast(`第${n}段階 合格${sec!=null?`（${sec.toFixed(1)}秒）`:""}スタンプを押しました`);
+    try{Gacha.bonus(100,"本番合格ボーナス");}catch(e){}});
 }
 function startStage(n,style){closeSheet();if(style==="oral")startOral(n);else start({mode:"rally",stage:n});}
 
@@ -808,9 +848,13 @@ function warnTicks(o,rem){
   if(rem>0&&sec<=5&&sec!==o.lastTick){o.lastTick=sec;sfx.tick();}
   if(rem<=0&&!o.overSig){o.overSig=true;sfx.over();buzz([60,40,60]);}
 }
+function addLog(l){
+  store.logs.unshift(l);store.logs=store.logs.slice(0,400);save();
+  try{Gacha.award(l);}catch(e){}
+}
 function recordRally({stage,style,sec,status,laps,fail}){
   const l={t:Date.now(),mode:"rally",stage,style,sec:Math.round(sec*10)/10,status,laps:(laps||[]).map(x=>Math.round(x*100)/100),fail:fail?{m:fail.m,i:fail.i,n:fail.n}:null};
-  store.logs.unshift(l);store.logs=store.logs.slice(0,400);save();return l;
+  addLog(l);return l;
 }
 
 // ===== 本番形式（タイマーだけ） =====
@@ -924,7 +968,7 @@ function rallyResult(l){
     chain=`<div><p class="label">${m.name}</p><div class="chain">${m.pts.map((p,i)=>`<span class="${i<l.fail.i?"":i===l.fail.i?"no":"rest"}">${esc(p.n)}</span>`).join("")}</div></div>`;}
   const nextOk=l.status==="clear"&&l.stage<9;
   const sc=openSheet(`<div class="rr">${head}</div>${splitChart(l)}${chain}
-    ${l.status==="clear"&&!store.official[l.stage]?`<p class="hint" style="text-align:center">本番で合格したら、先生にスタンプを押してもらおう</p>`:""}
+    ${l.status==="clear"&&!store.official[l.stage]?`<button class="btn-off big" id="rStamp">本番の合格なら：先生がスタンプを押す</button>`:""}
     <div class="actions">
       ${nextOk?`<button class="btn-p" id="rNext">第${l.stage+1}段階に進む</button><button class="btn-s" id="rAgain">もう一度</button>`:`<button class="btn-p" id="rAgain">もう一度チャレンジ</button>`}
       ${(l.status==="fail"&&l.fail&&st.upto)?`<button class="btn-s" id="rPrac">${MI[l.fail.m].short}を累積リハーサルで練習</button>`:""}
@@ -933,6 +977,7 @@ function rallyResult(l){
   else if(l.status!=="quit")sfx.sad();
   if(nextOk)$("#rNext",sc).onclick=()=>startStage(l.stage+1,l.style);
   $("#rAgain",sc).onclick=()=>startStage(l.stage,l.style);
+  const rs=$("#rStamp",sc);if(rs)rs.onclick=()=>askPin(`第${l.stage}段階に合格スタンプを押す`,()=>stampStage(l.stage));
   const rp=$("#rPrac",sc);if(rp)rp.onclick=()=>{closeSheet();start({mode:"cumul",ids:[l.fail.m],win:0});};
   $("#rHome",sc).onclick=()=>{exitPlay();setTab("rally");};
 }
@@ -963,6 +1008,11 @@ function renderPrac(){
       <button class="btn-go" id="goCont">はじめる<small>${ids.length}経 ${total}穴</small></button>
       ${resume?`<button class="btn-resume" id="resume">前回の続き：<b>${esc(resume.fail.n)}</b>（${MI[resume.fail.m].short}）から再開 →</button>`:""}
     </section>
+    <section class="box zq"><div class="sec-h" style="margin:0"><h2>ずかんで位置を覚える</h2></div>
+      <p class="hint">経絡を選んで、図の上で練習します。場所あて＝名前を見て点をタップ。名前あて＝光った点の名前を思い出す。</p>
+      <div class="zq-mers" role="group" aria-label="練習する経絡">${Zukan.list().map(m=>`<button data-zm="${m.id}" style="--c:${m.color}" aria-pressed="${m.id===store.zqMer}"><i></i>${m.short}</button>`).join("")}</div>
+      <div class="zq-go"><button class="btn-p" data-zq="where">場所あて<small>名前 → 図の点をタップ</small></button><button class="btn-s" data-zq="name">名前あて<small>光った点 → 名前を思い出す</small></button></div>
+    </section>
     <section><div class="single-head"><div class="sec-h" style="margin:0"><h2>個別モード</h2></div>
       <div class="seg" role="group" aria-label="個別モードの練習方法"><button data-sm="flow" aria-pressed="${!cumul}">通し</button><button data-sm="cumul" aria-pressed="${cumul}">累積リハーサル</button></div>
       ${cumul?`<p class="hint">1穴ずつ増やしながら、毎回さかのぼって言い直します。<br>中府 → 中府・雲門 → 中府・雲門・天府 …　間違えたらその周を最初から。</p>
@@ -977,6 +1027,8 @@ function renderPrac(){
     </section>
   </div>`;
   const v=$("#v-prac");bindToggles(v);
+  $$("[data-zm]",v).forEach(b=>b.onclick=()=>{store.zqMer=b.dataset.zm;save();$$("[data-zm]",v).forEach(x=>x.setAttribute("aria-pressed",x===b));});
+  $$("[data-zq]",v).forEach(b=>b.onclick=()=>{setTab("zukan");Zukan.startQuiz(b.dataset.zq,store.zqMer||"LU");});
   $("#extra",v).onclick=()=>{store.contExtra=!store.contExtra;save();renderPrac();};
   $$("[data-from]",v).forEach(b=>b.onclick=()=>{store.contFrom=b.dataset.from;save();renderPrac();});
   $("#goCont",v).onclick=()=>start({mode:"cont",ids});
@@ -988,12 +1040,14 @@ function renderPrac(){
 
 // ===== 記録画面 =====
 function logTitle(l){
+  if(l.mode==="zukan")return `ずかん ${l.kind==="where"?"場所あて":"名前あて"} ${MI[l.ids[0]].name}`;
   if(l.mode==="rally")return `ラリー 第${l.stage}段階 ${STAGES[l.stage-1].label}`;
   if(l.mode==="single")return MI[l.ids[0]].name;
   if(l.mode==="cumul")return `累積 ${MI[l.ids[0]].name}${l.win?`（直近${l.win}穴）`:""}`;
   return `連続 ${MI[l.ids[0]].short}→${MI[l.ids[l.ids.length-1]].short}`;
 }
 function logDetail(l){
+  if(l.mode==="zukan")return `${l.correct}/${l.total}正解${l.misses&&l.misses.length?` · ミス：${l.misses.slice(0,3).join("・")}${l.misses.length>3?"…":""}`:""} · ${fmt(l.sec)} · ${fmtDate(l.t)}`;
   if(l.mode==="rally"){const st=STAGES[l.stage-1];
     const s={clear:"クリア",over:"時間オーバー",fail:l.fail?`${l.fail.n}でつまった`:"つまった",quit:"ギブアップ"}[l.status];
     return `${s} · ${l.sec.toFixed(1)}/${st.limit}秒 · ${l.style==="oral"?"本番形式":"カード"} · ${fmtDate(l.t)}`;}
@@ -1006,7 +1060,8 @@ function logDetail(l){
 }
 function logRow(l){
   let dots,b;
-  if(l.mode==="rally"){dots=`<i style="--acc:var(--or)"></i>`;
+  if(l.mode==="zukan"){dots=`<i style="--acc:${col(l.ids[0])}"></i>`;b=l.correct===l.total?'<span class="badge clear">全問正解</span>':`<span class="badge quit">${l.total-l.correct}問ミス</span>`;}
+  else if(l.mode==="rally"){dots=`<i style="--acc:var(--or)"></i>`;
     b={clear:'<span class="badge clear">クリア</span>',over:'<span class="badge over">オーバー</span>',fail:'<span class="badge fail">つまった</span>',quit:'<span class="badge quit">中断</span>'}[l.status];}
   else{const ids=l.mode!=="cont"?l.ids:[...new Set([l.ids[0],l.fail?l.fail.m:l.ids[l.ids.length-1]])];
     dots=ids.map(id=>`<i style="--acc:${col(id)}"></i>`).join("");
@@ -1184,7 +1239,7 @@ function record(status,failAt){
   const l={t:Date.now(),mode:S.mode,ids:S.ids,total:S.total,done:S.offset+doneCount(),status,sec:Math.round(elapsed()),
     fail:failAt?{m:failAt.m,i:failAt.i,n:failAt.n,gi:failAt.gi}:null};
   if(S.mode==="cumul"){l.done=roundsDone();l.round=Math.min(S.total,l.done+1);l.misses=S.misses;l.win=S.win;}
-  store.logs.unshift(l);store.logs=store.logs.slice(0,400);save();return l;
+  addLog(l);return l;
 }
 function finish(status){
   stopTimer();S.ended=true;releaseAwake();
@@ -1238,9 +1293,11 @@ document.addEventListener("keydown",e=>{
 });
 
 // 起動
-$("#tabbar").innerHTML=[["rally","stamp","スタンプラリー"],["prac","cards","練習"],["log","chart","記録"]].map(([t,ic,l])=>`<button data-tab="${t}">${ICON[ic]}<span>${l}</span></button>`).join("");
+Gacha.init();
+$("#tabbar").innerHTML=[["rally","stamp","スタンプ"],["prac","cards","練習"],["zukan","body","経絡ずかん"],["gacha","gacha","ツボガチャ"],["log","chart","記録"]].map(([t,ic,l])=>`<button data-tab="${t}">${ICON[ic]}<span>${l}</span></button>`).join("");
 $$("#tabbar button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
-setTab(["rally","prac","log"].includes(store.tab)?store.tab:"rally");
+if(location.hash==="#zukan"||location.hash==="#gacha")store.tab=location.hash.slice(1);
+setTab(["rally","prac","zukan","gacha","log"].includes(store.tab)?store.tab:"rally");
 </script>
 </body>
 </html>

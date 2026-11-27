@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>経穴暗唱スタンプラリー</title>
+<title>経穴暗唱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap">
@@ -127,7 +127,7 @@ body.royal.royal-in #shell{animation:royalin .9s ease-out}
 .g-mas{width:92px;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(122,46,6,.25))}
 .g-brand{color:#fff;text-align:center;line-height:1.15}
 .g-brand small{display:block;font-size:14px;font-weight:800;letter-spacing:.35em;opacity:.92}
-.g-brand b{display:block;font-size:31px;font-weight:900;letter-spacing:.04em;text-shadow:0 3px 0 rgba(122,46,6,.3)}
+.g-brand b{display:block;font-size:36px;font-weight:900;letter-spacing:.04em;text-shadow:0 3px 0 rgba(122,46,6,.3)}
 .g-brand span{display:inline-block;margin-top:6px;background:#fff;color:var(--or-d);border-radius:999px;padding:1px 12px;font-size:12px;font-weight:900}
 .g-card{width:100%;background:var(--paper);border-radius:28px;padding:18px 16px 16px;box-shadow:0 8px 0 rgba(122,46,6,.32);display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
 .g-card.swap{animation:up .28s cubic-bezier(.2,.8,.2,1)}
@@ -547,7 +547,7 @@ const MI = Object.fromEntries(M.map(m=>[m.id,m]));
 const FLOW = M.slice(0,12).map(m=>m.id);   // 流注順12経
 const CVGV = ["GV","CV"];
 
-// ===== スタンプラリー（触擦解剖学 口頭試問） =====
+// ===== スタンプラリー（口頭試問） =====
 const STAGES=[
   {n:1,label:"十二経脈の正式名称",short:"正式名称",upto:null,limit:40,pt:2,cum:2},
   {n:2,label:"肺経",short:"肺経",upto:"LU",limit:10,pt:3,cum:5},
@@ -835,7 +835,7 @@ function gate(step){
   if(!g){
     g=document.createElement("div");g.id="gate";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
     g.innerHTML=`<div class="g-wrap"><div class="g-mas" id="g-mas">${tsubo("normal")}</div>
-      <div class="g-brand"><small>経穴暗唱</small><b>スタンプラリー</b><span>触擦解剖学</span></div>
+      <div class="g-brand"><b>経穴暗唱</b></div>
       <div class="g-card" id="g-card"></div><p class="g-foot">記録はこの端末の中だけに保存されます</p></div>`;
     document.body.appendChild(g);
   }
@@ -966,8 +966,8 @@ function renderRally(){
     if(stStat(nx.n).clears)msg+="。練習はクリア済み、本番もいける！";}
   $("#v-rally").innerHTML=`<div class="wrap">
     <header class="hero">
-      <div class="hero-meta"><span class="tag">触擦解剖学</span><span class="period">実施期間 11/19〜2/26<b>${P.label}</b></span></div>
-      <h1><small>経穴暗唱</small>スタンプラリー</h1>
+      <div class="hero-meta"><span class="period">実施期間 11/19〜2/26<b>${P.label}</b></span></div>
+      <h1>経穴暗唱</h1>
       <div class="talk"><div class="mascot">${tsubo(mood)}</div><div class="bubble">${msg}</div></div>
     </header>
     <section class="box score" aria-label="本番スコア">
